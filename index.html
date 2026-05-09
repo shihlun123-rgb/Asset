@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPYL / 0050 資產配置計算器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useMemo, useState } = React;
+
+      function AssetCalculator() {
+        const [spylShares, setSpylShares] = useState("20000");
+        const [spylPrice, setSpylPrice] = useState("18.37");
+        const [usdTwd, setUsdTwd] = useState("31.35");
+
+        const [etf0050Shares, setEtf0050Shares] = useState("57000");
+        const [etf0050Price, setEtf0050Price] = useState("97");
+
+        const calculations = useMemo(() => {
+          const spylValueTwd =
+            Number(spylShares || 0) *
+            Number(spylPrice || 0) *
+            Number(usdTwd || 0);
+
+          const etf0050ValueTwd =
+            Number(etf0050Shares || 0) * Number(etf0050Price || 0);
+
+          const totalAssets = spylValueTwd + etf0050ValueTwd;
+
+          const spylRatio =
+            totalAssets > 0
+              ? ((spylValueTwd / totalAssets) * 100).toFixed(2)
+              : 0;
+
+          const etf0050Ratio =
+            totalAssets > 0
+              ? ((etf0050ValueTwd / totalAssets) * 100).toFixed(2)
+              : 0;
+
+          return {
+            spylValueTwd,
+            etf0050ValueTwd,
+            totalAssets,
+            spylRatio,
+            etf0050Ratio,
+          };
+        }, [
+          spylShares,
+          spylPrice,
+          usdTwd,
+          etf0050Shares,
+          etf0050Price,
+        ]);
+
+        return (
+          <div className="min-h-screen bg-gray-100 p-6 flex items-center justify-center">
+            <div className="bg-white shadow-2xl rounded-3xl p-8 w-full max-w-4xl space-y-8">
+              <h1 className="text-4xl font-bold text-center">
+                SPYL / 0050 資產配置計算器
+              </h1>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-gray-50 rounded-3xl p-6 shadow space-y-4">
+                  <h2 className="text-2xl font-bold">SPYL</h2>
+
+                  <div>
+                    <label className="font-semibold">持股數</label>
+                    <input
+                      type="number"
+                      value={spylShares}
+                      onChange={(e) => setSpylShares(e.target.value)}
+                      className="w-full mt-1 p-3 rounded-xl border"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-semibold">每股價格（USD）</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={spylPrice}
+                      onChange={(e) => setSpylPrice(e.target.value)}
+                      className="w-full mt-1 p-3 rounded-xl border"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-semibold">匯率（USD/TWD）</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={usdTwd}
+                      onChange={(e) => setUsdTwd(e.target.value)}
+                      className="w-full mt-1 p-3 rounded-xl border"
+                    />
+                  </div>
+
+                  <div className="bg-white rounded-2xl p-4 shadow text-lg font-bold">
+                    SPYL 市值：NT$ {Math.round(calculations.spylValueTwd).toLocaleString()}
+                  </div>
+                </div>
+
+                <div className="bg-gray-50 rounded-3xl p-6 shadow space-y-4">
+                  <h2 className="text-2xl font-bold">0050</h2>
+
+                  <div>
+                    <label className="font-semibold">持股數</label>
+                    <input
+                      type="number"
+                      value={etf0050Shares}
+                      onChange={(e) => setEtf0050Shares(e.target.value)}
+                      className="w-full mt-1 p-3 rounded-xl border"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-semibold">每股價格（TWD）</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={etf0050Price}
+                      onChange={(e) => setEtf0050Price(e.target.value)}
+                      className="w-full mt-1 p-3 rounded-xl border"
+                    />
+                  </div>
+
+                  <div className="bg-white rounded-2xl p-4 shadow text-lg font-bold">
+                    0050 市值：NT$ {Math.round(calculations.etf0050ValueTwd).toLocaleString()}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-black text-white rounded-3xl p-8 text-center space-y-3 shadow-xl">
+                <h2 className="text-3xl font-bold">總資產</h2>
+                <p className="text-5xl font-extrabold">
+                  NT$ {Math.round(calculations.totalAssets).toLocaleString()}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-blue-100 rounded-3xl p-6 text-center shadow-lg">
+                  <h3 className="text-2xl font-bold">SPYL 比例</h3>
+                  <p className="text-5xl mt-4 font-extrabold">
+                    {calculations.spylRatio}%
+                  </p>
+                </div>
+
+                <div className="bg-green-100 rounded-3xl p-6 text-center shadow-lg">
+                  <h3 className="text-2xl font-bold">0050 比例</h3>
+                  <p className="text-5xl mt-4 font-extrabold">
+                    {calculations.etf0050Ratio}%
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<AssetCalculator />);
+    </script>
+  </body>
+</html>
